@@ -1,24 +1,37 @@
 import java.util.ArrayList;
 
-class Usuario {
-    String nome;
-    ArrayList<PlayList> playlists = new ArrayList<>(); // Usei playlists em minúsculo aqui para o nome da variável
+public class Usuario {
+    private String nome;
+    private ArrayList<PlayList> playlists = new ArrayList<>();
 
-    void criarPlaylist(String nome) {
-        PlayList nova = new PlayList();
-        nova.nome = nome;
-        this.playlists.add(nova);
+    public Usuario(String nome) {
+        setNome(nome);
     }
 
-    PlayList getPlaylist(int indice) {
+    public String getNome() { return nome; }
+    public void setNome(String nome) {
+        if (nome != null && !nome.trim().isEmpty()) {
+            this.nome = nome.trim();
+        }
+    }
+
+    public ArrayList<PlayList> getPlaylists() { return playlists; }
+
+    public void criarPlaylist(String nome) {
+        if (nome != null && !nome.trim().isEmpty()) {
+            this.playlists.add(new PlayList(nome));
+        }
+    }
+
+    public PlayList getPlaylist(int indice) {
         if (indice >= 0 && indice < playlists.size()) return playlists.get(indice);
         return null;
     }
 
-    void listarPlaylists() {
+    public void listarPlaylists() {
         if (playlists.isEmpty()) System.out.println("Nenhuma playlist criada.");
         for (int i = 0; i < playlists.size(); i++) {
-            System.out.println((i + 1) + ". " + playlists.get(i).nome);
+            System.out.println((i + 1) + ". " + playlists.get(i).getNome());
         }
     }
 }

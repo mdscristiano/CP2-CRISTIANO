@@ -4,15 +4,15 @@ import java.util.Scanner;
 // --- CLASSE PRINCIPAL ---
 public class StreamingMusica {
 
-    // Substituindo as 4 listas por uma única de Objetos
-    static ArrayList<Musica> listaGeral = new ArrayList<>();
-    static Usuario usuarioPrincipal = new Usuario();
+    // Uso do construtor parametrizado para garantir o estado válido inicial
+    private static ArrayList<Musica> listaGeral = new ArrayList<>();
+    private static Usuario usuarioPrincipal = new Usuario("Cris");
 
-    static final String[] GENEROS_VALIDOS = {"Pop", "Rock", "Jazz", "Eletrônica", "Hip-Hop", "Clássica"};
-    static Scanner scanner = new Scanner(System.in);
+    private static final String[] GENEROS_VALIDOS = {"Pop", "Rock", "Jazz", "Eletrônica", "Hip-Hop", "Clássica"};
+    private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
-        usuarioPrincipal.nome = "Cris"; // Definindo o usuário do sistema
+        // Removida a linha usuarioPrincipal.nome = "Cris" pois definir na linha 9
         adicionarMusicasTeste();
 
         int opcao;
@@ -22,13 +22,14 @@ public class StreamingMusica {
             processarOpcao(opcao);
         } while (opcao != 0);
 
-        System.out.println("\n🎵 Até logo, " + usuarioPrincipal.nome + "! 🎵");
+        // Uso do getter para acessar o nome privado
+        System.out.println("\n🎵 Até logo, " + usuarioPrincipal.getNome() + "! 🎵");
         scanner.close();
     }
 
     public static void exibirMenu() {
         System.out.println("\n" + "=".repeat(50));
-        System.out.println("🎵 SISTEMA DE STREAMING - CP2 🎵");
+        System.out.println("🎵 SISTEMA DE STREAMING - CP3 🎵");
         System.out.println("=".repeat(50));
         System.out.println("1. Cadastrar música");
         System.out.println("2. Listar todas as músicas");
@@ -50,43 +51,37 @@ public class StreamingMusica {
 
     public static void processarOpcao(int opcao) {
         switch (opcao) {
-            case 1:
-                cadastrarMusica();
-                break;
-            case 2:
-                listarMusicas();
-                break;
-            case 3:
-                buscarMusica();
-                break;
-            case 4:
-                criarPlaylist();
-                break;
-            case 5:
-                gerenciarPlaylists();
-                break;
-            case 6:
-                exibirEstatisticas();
-                break;
+            case 1 -> cadastrarMusica();
+            case 2 -> listarMusicas();
+            case 3 -> buscarMusica();
+            case 4 -> criarPlaylist();
+            case 5 -> gerenciarPlaylists();
+            case 6 -> exibirEstatisticas();
         }
     }
 
     public static void cadastrarMusica() {
-        Musica m = new Musica();
-        System.out.print("Título: ");
-        m.titulo = scanner.nextLine();
-        System.out.print("Artista: ");
-        m.artista = scanner.nextLine();
-        System.out.print("Duração (s): ");
-        m.duracaoSegundos = Integer.parseInt(scanner.nextLine());
+        try {
+            System.out.print("Título: ");
+            String titulo = scanner.nextLine();
+            System.out.print("Artista: ");
+            String artista = scanner.nextLine();
+            System.out.print("Duração (s): ");
+            int duracao = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("Escolha o gênero (1-6):");
-        for (int i = 0; i < GENEROS_VALIDOS.length; i++) System.out.println((i + 1) + ". " + GENEROS_VALIDOS[i]);
-        int g = Integer.parseInt(scanner.nextLine());
-        m.genero = GENEROS_VALIDOS[g - 1];
+            System.out.println("Escolha o gênero (1-6):");
+            for (int i = 0; i < GENEROS_VALIDOS.length; i++) System.out.println((i + 1) + ". " + GENEROS_VALIDOS[i]);
+            int g = Integer.parseInt(scanner.nextLine());
+            String genero = GENEROS_VALIDOS[g - 1];
 
-        listaGeral.add(m);
-        System.out.println("✅ Música cadastrada!");
+            // Criando o objeto através do construtor parametrizado para garantir validações
+            Musica m = new Musica(titulo, artista, duracao, genero);
+
+            listaGeral.add(m);
+            System.out.println("✅ Música cadastrada!");
+        } catch (Exception e) {
+            System.out.println("❌ Erro no cadastro. Verifique se os dados seguem as regras (Duração < 3600s).");
+        }
     }
 
     public static void listarMusicas() {
@@ -102,32 +97,35 @@ public class StreamingMusica {
         }
     }
 
-    // --- NOVAS FUNCIONALIDADES (PLAYLISTS) ---
-
     public static void criarPlaylist() {
         System.out.print("Nome da playlist: ");
         String nome = scanner.nextLine();
         usuarioPrincipal.criarPlaylist(nome);
-        System.out.println("✅ Playlist '" + nome + "' criada!");
+        System.out.println("✅ Playlist criada!");
     }
 
     public static void gerenciarPlaylists() {
         System.out.println("\n--- MINHAS PLAYLISTS ---");
         usuarioPrincipal.listarPlaylists();
-        if (usuarioPrincipal.playlists.isEmpty()) return;
+
+        // Uso de getter para verificar se a lista de playlists está vazia
+        if (usuarioPrincipal.getPlaylists().isEmpty()) return;
 
         System.out.print("Selecione o número da playlist: ");
-        int idx = Integer.parseInt(scanner.nextLine()) - 1;
+        int idx = lerOpcao() - 1;
         PlayList p = usuarioPrincipal.getPlaylist(idx);
 
         if (p != null) {
-            System.out.println("1. Adicionar música | 2. Listar | 3. Remover | 0. Voltar");
-            int subOpcao = Integer.parseInt(scanner.nextLine());
+            System.out.println("1. Adicionar música | 2. Listar | 0. Voltar");
+            int subOpcao = lerOpcao();
             if (subOpcao == 1) {
                 listarMusicas();
                 System.out.print("Número da música para adicionar: ");
-                int mIdx = Integer.parseInt(scanner.nextLine()) - 1;
-                p.adicionarMusica(listaGeral.get(mIdx));
+                int mIdx = lerOpcao() - 1;
+                if (mIdx >= 0 && mIdx < listaGeral.size()) {
+                    p.adicionarMusica(listaGeral.get(mIdx));
+                    System.out.println("✅ Adicionada!");
+                }
             } else if (subOpcao == 2) {
                 p.listarMusicas();
             }
@@ -137,24 +135,18 @@ public class StreamingMusica {
     public static void exibirEstatisticas() {
         int total = listaGeral.size();
         int duracaoTotal = 0;
-        for (Musica m : listaGeral) duracaoTotal += m.duracaoSegundos;
+        for (Musica m : listaGeral) {
+            // Acesso via getter para o atributo privado
+            duracaoTotal += m.getDuracaoSegundos();
+        }
 
         System.out.println("Total: " + total + " músicas");
         System.out.println("Duração Total: " + (duracaoTotal / 60) + " minutos");
     }
 
     public static void adicionarMusicasTeste() {
-        Musica m1 = new Musica();
-        m1.titulo = "Bohemian Rhapsody";
-        m1.artista = "Queen";
-        m1.duracaoSegundos = 354;
-        m1.genero = "Rock";
-        Musica m2 = new Musica();
-        m2.titulo = "Billie Jean";
-        m2.artista = "Michael Jackson";
-        m2.duracaoSegundos = 293;
-        m2.genero = "Pop";
-        listaGeral.add(m1);
-        listaGeral.add(m2);
+        // Uso do novo construtor para as músicas de teste
+        listaGeral.add(new Musica("Bohemian Rhapsody", "Queen", 354, "Rock"));
+        listaGeral.add(new Musica("Billie Jean", "Michael Jackson", 293, "Pop"));
     }
 }

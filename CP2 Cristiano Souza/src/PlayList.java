@@ -1,20 +1,35 @@
 import java.util.ArrayList;
 
-class PlayList { // Garante que o L é maiúsculo para bater com o nome do ficheiro
-    String nome;
-    ArrayList<Musica> musicas = new ArrayList<>();
+public class PlayList {
+    private String nome;
+    private ArrayList<Musica> musicas = new ArrayList<>();
 
-    void adicionarMusica(Musica musica) {
-        this.musicas.add(musica);
+    public PlayList(String nome) {
+        setNome(nome);
     }
 
-    void removerMusica(int indice) {
+    public String getNome() { return nome; }
+    public void setNome(String nome) {
+        if (nome != null && !nome.trim().isEmpty()) {
+            this.nome = nome.trim();
+        }
+    }
+
+    public ArrayList<Musica> getMusicas() { return musicas; }
+
+    public void adicionarMusica(Musica musica) {
+        if (musica != null) {
+            this.musicas.add(musica);
+        }
+    }
+
+    public void removerMusica(int indice) {
         if (indice >= 0 && indice < this.musicas.size()) {
             this.musicas.remove(indice);
         }
     }
 
-    void listarMusicas() {
+    public void listarMusicas() {
         System.out.println("\n--- Playlist: " + this.nome + " ---");
         if (musicas.isEmpty()) System.out.println("Playlist vazia.");
         for (int i = 0; i < musicas.size(); i++) {
@@ -23,13 +38,9 @@ class PlayList { // Garante que o L é maiúsculo para bater com o nome do fiche
         }
     }
 
-    int getDuracaoTotal() {
+    public int getDuracaoTotal() {
         int total = 0;
-        for (Musica m : musicas) total += m.duracaoSegundos;
+        for (Musica m : musicas) total += m.getDuracaoSegundos();
         return total;
     }
-
-    int getQuantidadeMusicas() {
-        return musicas.size();
-    }
-} // Apenas uma chaveta aqui
+}

@@ -1,20 +1,19 @@
 import java.util.ArrayList;
 
 public class UsuarioPremium extends Usuario {
-    private String plano; // Mensal, Anual, Familiar
+    private String plano; 
     private ArrayList<Musica> musicasBaixadas;
 
     public UsuarioPremium(String nome, String email, String plano) {
-        super(nome, email); // Chama construtor do pai
+        super(nome, email);
         this.plano = plano;
         this.musicasBaixadas = new ArrayList<>();
     }
 
-    @Override
+    @Override // Refatoração Obrigatória 1
     public void reproduzirMusica(Musica musica) {
-        // Sobrescreve para mostrar que é Alta Qualidade
         System.out.println("🎵 Reproduzindo em ALTA QUALIDADE: " + musica.getTitulo());
-        historicoReproducao.add(musica); // Acessa atributo protected diretamente
+        historicoReproducao.add(musica); 
     }
 
     public void baixarMusica(Musica musica) {
@@ -37,8 +36,5 @@ public class UsuarioPremium extends Usuario {
         }
     }
 
-    // Getter adicionado para utilizar a variável 'plano' e remover o aviso
-    public String getPlano() {
-        return plano;
-    }
+    public String getPlano() { return plano; }
 }

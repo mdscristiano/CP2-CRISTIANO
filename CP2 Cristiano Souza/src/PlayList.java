@@ -1,21 +1,14 @@
 import java.util.ArrayList;
 
-public class PlayList {
-    private String nome;
-    private ArrayList<Musica> musicas = new ArrayList<>();
+ class Playlist {
+    protected String nome;
+    protected ArrayList<Musica> musicas = new ArrayList<>();
 
-    public PlayList(String nome) {
-        setNome(nome);
+    public Playlist(String nome) {
+        this.nome = nome;
     }
 
     public String getNome() { return nome; }
-    public void setNome(String nome) {
-        if (nome != null && !nome.trim().isEmpty()) {
-            this.nome = nome.trim();
-        }
-    }
-
-    public ArrayList<Musica> getMusicas() { return musicas; }
 
     public void adicionarMusica(Musica musica) {
         if (musica != null) {
@@ -23,9 +16,10 @@ public class PlayList {
         }
     }
 
-    public void removerMusica(int indice) {
-        if (indice >= 0 && indice < this.musicas.size()) {
-            this.musicas.remove(indice);
+    public void reproduzir() {
+        System.out.println("🎵 Reproduzindo playlist: " + nome);
+        for (Musica m : musicas) {
+            System.out.println(" ▶ " + m.getTitulo());
         }
     }
 
@@ -36,11 +30,5 @@ public class PlayList {
             System.out.print((i + 1) + ". ");
             musicas.get(i).exibir();
         }
-    }
-
-    public int getDuracaoTotal() {
-        int total = 0;
-        for (Musica m : musicas) total += m.getDuracaoSegundos();
-        return total;
     }
 }

@@ -1,6 +1,17 @@
+package br.com.streaming.principal;
+
 import java.util.ArrayList;
 import java.util.Scanner;
+import br.com.streaming.modelo.Musica;
+import br.com.streaming.modelo.Usuario;
+import br.com.streaming.modelo.UsuarioFree;
+import br.com.streaming.modelo.UsuarioPremium;
+import br.com.streaming.modelo.PlaylistAutomatica;
 
+/**
+ * Classe principal que coordena todo o sistema de streaming de música.
+ * Gerencia menu, usuários, reprodução e estatísticas.
+ */
 public class StreamingMusica {
     private static ArrayList<Musica> listaGeral = new ArrayList<>();
     
@@ -209,16 +220,16 @@ public class StreamingMusica {
         int esc = lerOpcao();
         
         String criterio = "";
-        if(esc == 1) criterio = "Top 10 Mais Tocadas";
-        else if(esc == 2) criterio = "Recomendadas para Você";
-        else if(esc == 3) criterio = "Adicionadas Recentemente";
+        if (esc == 1) criterio = "Top 10 Mais Tocadas";
+        else if (esc == 2) criterio = "Recomendadas para Você";
+        else if (esc == 3) criterio = "Adicionadas Recentemente";
         else return;
 
         System.out.println("🤖 Gerando playlist \"" + criterio + "\"...");
         PlaylistAutomatica pa = new PlaylistAutomatica(criterio, criterio);
         pa.atualizar(listaGeral);
         usuarioLogado.getPlaylists().add(pa);
-        System.out.println("✅ Playlist criada com " + pa.musicas.size() + " músicas!");
+        System.out.println("✅ Playlist criada com " + pa.getMusicas().size() + " músicas!");
     }
 
     public static void reproduzirMenu() {
@@ -235,7 +246,7 @@ public class StreamingMusica {
         System.out.print("Número da música para baixar: ");
         int idx = lerOpcao() - 1;
         if (idx >= 0 && idx < listaGeral.size()) {
-            ((UsuarioPremium) usuarioLogado).baixarMusica(listaGeral.get(idx));
+            ((UsuarioPremium) usuarioLogado).baixar(listaGeral.get(idx)); // CORRIGIDO AQUI (de baixarMusica para baixar)
         }
     }
 
@@ -251,9 +262,10 @@ public class StreamingMusica {
         String plano = scanner.nextLine();
 
         UsuarioPremium novoUsuario = new UsuarioPremium(usuarioLogado.getNome(), usuarioLogado.getEmail(), plano);
-        // Transfere os dados (casting seguro pois sabemos que é Free neste menu)
-        novoUsuario.historicoReproducao = usuarioLogado.historicoReproducao;
-        novoUsuario.playlists = usuarioLogado.playlists;
+        
+        // CORRIGIDO AQUI: Transfere os dados usando Getters e addAll respeitando o encapsulamento
+        novoUsuario.getHistoricoReproducao().addAll(usuarioLogado.getHistoricoReproducao());
+        novoUsuario.getPlaylists().addAll(usuarioLogado.getPlaylists());
         
         // Substitui na lista geral de usuários do sistema
         usuarios.set(usuarios.indexOf(usuarioLogado), novoUsuario);
@@ -270,8 +282,11 @@ public class StreamingMusica {
     }
 
     public static int lerOpcao() {
-        try { return Integer.parseInt(scanner.nextLine()); } 
-        catch (NumberFormatException e) { return -1; }
+        try { 
+            return Integer.parseInt(scanner.nextLine()); 
+        } catch (NumberFormatException e) { 
+            return -1; 
+        }
     }
 
     public static void adicionarMusicasTeste() {
@@ -279,6 +294,6 @@ public class StreamingMusica {
         listaGeral.add(new Musica("Billie Jean", "Michael Jackson", 293, "Pop"));
         listaGeral.add(new Musica("Blinding Lights", "The Weeknd", 200, "Pop"));
         listaGeral.add(new Musica("Hotel California", "Eagles", 390, "Rock"));
-        listaGeral.add(new Musica("Water", "Tyla", 200, "Pop")); // Bônus pra sua playlist!
+        listaGeral.add(new Musica("Water", "Tyla", 200, "Pop"));
     }
 }

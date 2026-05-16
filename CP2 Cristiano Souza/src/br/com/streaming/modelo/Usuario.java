@@ -1,9 +1,15 @@
+package br.com.streaming.modelo;
+
 import java.util.ArrayList;
 
-public class Usuario {
+/**
+ * Classe base que representa um usuário no sistema de streaming.
+ * Usuários podem reproduzir músicas, criar playlists e manter histórico.
+ */
+public abstract class Usuario {
     protected String nome;
     protected String email;
-    protected ArrayList<Playlist> playlists; // Atualizado para 'Playlist' genérico
+    protected ArrayList<Playlist> playlists;
     protected ArrayList<Musica> historicoReproducao;
 
     public Usuario(String nome, String email) {
@@ -35,8 +41,19 @@ public class Usuario {
         System.out.println("✅ Playlist criada com sucesso!");
     }
 
-    public String getNome() { return nome; }
-    public String getEmail() { return email; }
-    public ArrayList<Playlist> getPlaylists() { return playlists; }
-    public ArrayList<Musica> getHistoricoReproducao() { return historicoReproducao; }
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public ArrayList<Playlist> getPlaylists() {
+        return playlists;
+    }
+
+    public ArrayList<Musica> getHistoricoReproducao() {
+        return historicoReproducao;
+    }
 }
